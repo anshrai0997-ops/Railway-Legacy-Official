@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Railway Legacy | Official AAA Website</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Bebas+Neue&family=Poppins:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <style>
+        :root {
+            --saffron: #FF9933;
+            --white: #ffffff;
+            --neon-blue: #00f2ff;
+            --bg-deep: #050505;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --success: #00ff88;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        body { background-color: var(--bg-deep); color: white; font-family: 'Poppins', sans-serif; overflow-x: hidden; cursor: crosshair; }
+
+        /* --- Global Background --- */
+        .vignette { position: fixed; inset: 0; background: radial-gradient(circle, transparent 30%, rgba(0,0,0,0.9) 100%); pointer-events: none; z-index: 5; }
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; filter: blur(1px) brightness(0.4); }
+
+        /* --- Navigation --- */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 5%; position: fixed; top: 0; width: 100%; z-index: 1000; background: rgba(0,0,0,0.7); backdrop-filter: blur(15px); border-bottom: 1px solid var(--glass-border); }
+        .logo { font-family: 'Orbitron'; font-weight: 900; color: var(--saffron); letter-spacing: 4px; font-size: 1.3rem; text-transform: uppercase; }
+
+        /* --- Hero --- */
+        .hero { height: 100vh; display: flex; flex-direction: column; justify-content: flex-start; padding: 28vh 10% 0 10%; position: relative; }
+        .hero h1 { font-family: 'Bebas Neue'; font-size: clamp(5rem, 18vw, 14rem); line-height: 0.8; margin: 20px 0; letter-spacing: -2px; text-shadow: 0 0 40px rgba(0, 242, 255, 0.2); }
+        
+        /* --- Timer --- */
+        .timer-wrap { display: flex; gap: 15px; margin: 30px 0; }
+        .timer-card { background: var(--glass); border: 1px solid var(--neon-blue); padding: 20px; border-radius: 4px; min-width: 100px; text-align: center; }
+        .timer-card h2 { font-family: 'Orbitron'; font-size: 2.5rem; color: var(--neon-blue); }
+
+        /* --- Download & Steps --- */
+        .step-card { background: var(--glass); border-left: 4px solid var(--neon-blue); padding: 30px; border-radius: 0 15px 15px 0; cursor: pointer; transition: 0.3s; margin-bottom: 20px; }
+        .step-card:hover { background: rgba(255,255,255,0.08); transform: translateX(10px); }
+
+        /* --- System Check UI --- */
+        .checker-box { background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border); border-radius: 15px; padding: 20px; margin-top: 20px; display: none; }
+        .check-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-family: 'Orbitron'; font-size: 0.7rem; }
+        .status-ok { color: var(--success); }
+
+        /* --- Modal System --- */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        .modal-content { width: 80%; max-width: 900px; aspect-ratio: 16/9; background: #000; border: 2px solid var(--neon-blue); position: relative; }
+        .close-modal { position: absolute; top: -40px; right: 0; color: white; font-family: 'Orbitron'; cursor: pointer; }
+
+        /* --- Buttons --- */
+        .btn-studio { padding: 18px 45px; background: var(--saffron); color: black; font-family: 'Orbitron'; font-weight: 900; text-transform: uppercase; text-decoration: none; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); transition: 0.3s; display: inline-block; cursor: pointer; border: none; }
+        .btn-studio:hover { background: white; transform: scale(1.05); }
+
+        .yard-section, .log-section, .specs-section { padding: 100px 5%; }
+        .log-table { width: 100%; border-collapse: collapse; background: var(--glass); }
+        .log-table th { background: var(--saffron); color: black; padding: 15px; font-family: 'Orbitron'; text-align: left; }
+        .log-table td { padding: 15px; border-bottom: 1px solid var(--glass-border); font-family: 'Orbitron'; }
+    </style>
+</head>
+<body>
+
+    <div class="vignette"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <nav>
+        <div class="logo">Railway Legacy</div>
+        <div style="display: flex; gap: 30px; font-family: 'Orbitron'; font-size: 0.7rem; align-items: center;">
+            <span style="opacity: 0.5;">PC COMPATIBLE</span>
+            <a href="#download" class="btn-studio" style="padding: 10px 25px; font-size: 0.6rem;">DOWNLOAD NOW</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <span style="font-family: 'Orbitron'; color: var(--neon-blue); letter-spacing: 12px;">ESTABLISHED 2026</span>
+        <h1 id="hero-title">BHARAT<br>LEGACY</h1>
+        <div class="timer-wrap">
+            <div class="timer-card"><h2 id="d">00</h2><small>DAYS</small></div>
+            <div class="timer-card"><h2 id="h">00</h2><small>HRS</small></div>
+            <div class="timer-card"><h2 id="m">00</h2><small>MINS</small></div>
+            <div class="timer-card"><h2 id="s">00</h2><small>SECS</small></div>
+        </div>
+        <p style="max-width: 600px; line-height: 2; opacity: 0.8; margin-bottom: 40px;">The definitive Indian railway simulator for OpenRails.</p>
+        <a href="#download" class="btn-studio">START INSTALLATION</a>
+    </section>
+ <br>
+ <br>
+ <br>
+ <br>
+    <section id="download" style="padding: 100px 10%;">
+        <h2 style="font-family: 'Orbitron'; text-align: center; margin-bottom: 50px;">DEPLOYMENT PROTOCOL</h2>
+        
+        <div class="step-card" onclick="openModal()">
+            <h3 style="color: var(--neon-blue); font-family: 'Orbitron';">01. ENGINE INITIALIZATION (OPENRAILS)</h3>
+            <p>Visit OpenRails.org > Download > Program. Run setup, allow access, and install. [Click for Video Guide]</p>
+        </div>
+
+        <div class="step-card" style="border-left-color: var(--saffron); cursor: default;">
+            <h3 style="color: var(--saffron); font-family: 'Orbitron';">02. ACQUIRE ASSETS (LEGACY FILES)</h3>
+            <p>Download our official game files. These are 32/64-bit compatible and the game file will only download on windows pc not on phone or macbook we are workingh to lauch on phone and macbook also</p>
+            
+            <button onclick="toggleChecker()" class="btn-studio" style="margin: 15px 0; background: transparent; border: 1px solid var(--saffron); color: var(--saffron); padding: 8px 15px; font-size: 0.6rem;">RUN SYSTEM CHECK</button>
+            
+            <div id="sysChecker" class="checker-box">
+                <div class="check-item"><span>OS: WINDOWS 10+</span><span class="status-ok">✔ PASSED</span></div>
+                <div class="check-item"><span>CPU: i5 / RYZEN 5+</span><span class="status-ok">✔ DETECTED</span></div>
+                <div class="check-item"><span>STORAGE: SSD (20GB)</span><span class="status-ok">✔ READY</span></div>
+                <p style="font-size: 0.6rem; color: var(--success); text-align: center; margin-top: 10px;">HARDWARE OPTIMIZED FOR RAILWAY LEGACY</p>
+            </div>
+
+            <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+               <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="'/Users/anshkumarrai/project/railway legacy/ADI-AII.zip'" download="ADI-ALL.zip" class="btn-studio" style="padding: 10px 20px; font-size: 0.6rem;">
+        WIN 64-BIT DOWNLOAD
+    </a>
+    
+    <a href="div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="/Users/anshkumarrai/project/railway legacy/ADI-AII.zip" download="Railway_Legacy_64bit.zip" class="btn-studio" style="padding: 10px 20px; font-size: 0.6rem;">
+        WIN 32-BIT DOWNLOAD
+    </a>
+    
+</div>
+</a>
+        </div>
+        <br>
+        <br>
+        <div class="step-card" onclick="openModal()" style="border-left-color: #fff;">
+            <h3 style="color: #fff; font-family: 'Orbitron';">03. SYSTEM INTEGRATION</h3>
+            <p>OpenRails > Content > Add Folder > Select Route > START. [Click for Video Guide]</p>
+        </div>
+    </section>
+
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">CLOSE [X]</span>
+            <iframe id="videoPlayer" width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <section class="specs-section" style="background: rgba(255,255,255,0.02);">
+        <h2 style="font-family: 'Orbitron'; text-align: center; margin-bottom: 40px;">HARDWARE SPECS</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+            <div style="border: 1px solid var(--glass-border); padding: 30px; border-radius: 15px;">
+                <h4 style="color: var(--saffron); font-family: 'Orbitron';">MINIMUM</h4>
+                <ul style="list-style: none; opacity: 0.7; line-height: 2;">
+                    <li>OS: Windows 10</li>
+                    <li>CPU: Intel i5 / Ryzen 5</li>
+                    <li>RAM: 4 GB</li>
+                    <li>Storage: 20 GB SSD</li>
+                </ul>
+            </div>
+            <div style="border: 1px solid var(--glass-border); padding: 30px; border-radius: 15px;">
+                <h4 style="color: var(--neon-blue); font-family: 'Orbitron';">MAXIMUM</h4>
+                <ul style="list-style: none; opacity: 0.7; line-height: 2;">
+                    <li>OS: Windows 11</li>
+                    <li>CPU: Intel i9 / Ryzen 9</li>
+                    <li>RAM: 64 GB</li>
+                    <li>Storage: 20 GB SSD</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+<section>
+<h1>The Game will Launch later on mobile devices we will Update That<h1>
+</section>
+
+    <section class="log-section">
+        <h2 style="font-family: 'Orbitron'; text-align: center; margin-bottom: 40px;">STATION MASTER'S LOG</h2>
+        <table class="log-table">
+            <thead>
+                <tr><th>RANK</th><th>PILOT</th><th>LEVEL</th><th>STATUS</th></tr>
+            </thead>
+            <tbody id="leaderboard"></tbody>
+        </table>
+    </section>
+  <h2 style="text-align: center; font-family: 'Orbitron'; color: var(--saffron);">:- Please Read Don't Ignore</h2>
+  <br>
+   <h2 style="text-align: left; font-family: 'Orbitron'; color: var(--white);">Thanks for everyone's supporting in our This Game Development
+    <br>
+    <br>
+     Special Thanks to Aryan Rai for the Game idea and Ansh Kumar rai CEO of Code Verse Team and his special team Members - 
+    <br>
+    <br>
+    1. Mr.Ansh Kumar rai (CEO and Lead Developer and Lead 3D designer) (Age - 14 years)
+    <br>
+    <br>
+    2. Mr.Aryan rai (Producer and Idea maker) (Age - 17 years and elder brother of Ansh )
+    <br>
+    <br>
+    3. Mr.Abhinav Sharma (lead developer and CO-CEO) (Age - 20 years and Best friend of Ansh)
+    <br>
+    <br>
+    4. Mr.Harsit Kumar (SDG-4 developer and lead designer ) (Age - 18)
+    <br>
+    <br>
+    5. Mr.pallav Arora (SDG-3 Developer and programmer) (Age - 19)
+    <br>
+    <br>
+    6. Mr.Marzil Mina (Lead 3d Artist and SDG-3 ) (Age - 16)
+    <br>
+    <br>
+    7. Mr.Vinnet kumar (SDG-2 Developer ) (Age - 17)
+    <br>
+    <br>
+    8. My Parent And My family For supporting me in this jouney at age of only 14 Years thanks Specially to my father for supporting and listing to my ideas and Helping - Mr. Rakesh Rai
+    <br>
+    <br>
+    <br>
+    Special Thanks to our supporters and testers who have been with us through this journey. your feedback and enthusiam have been invaluable in shaping Railway Legacy into the game it is today. we are grateful for your continued support and can't wait for you to experience the world of Railway Legacy or Bhart Legacy on your devices lefting mobile users to experience the game in the future as well. stay tuned for more updates and content as we are continuing to expand the routes and feature of the game till now there are only 4 routes and 10 type of engine and 20 type of coaches but we are working on more 13 routes and 50+ type of engine and 100+ coaches and many more features to come in the future updates of the game .
+   </h2>
+   <br>
+   <br>
+   <br>
+    <h1 style="text-align: center; font-family: 'Orbitron'; color: var(--saffron);">RAILWAY LEGACY - ALL ABOARD THE FUTURE OF TRAIN SIMULATION
+        BY - Code Verse Studios 
+        CEO - Ansh Kumar Rai and from his Code verse Team
+        <br>
+        <br>
+        <br>
+        <br>
+    </h1>
+    <script>
+        // System Checker Logic
+        function toggleChecker() {
+            const box = document.getElementById('sysChecker');
+            box.style.display = box.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Modal Logic
+        function openModal() { document.getElementById('videoModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('videoModal').style.display = 'none'; }
+
+        // 3D Background
+        const scene = new THREE.Scene();
+        const cam = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const tracks = new THREE.Group();
+        for(let i=0; i<60; i++) {
+            const sleeper = new THREE.Mesh(new THREE.BoxGeometry(4, 0.1, 0.5), new THREE.MeshStandardMaterial({color: 0x222222}));
+            sleeper.position.z = -i * 2.5;
+            tracks.add(sleeper);
+        }
+        scene.add(tracks, new THREE.AmbientLight(0xffffff, 2));
+        cam.position.set(0, 3, 10);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            tracks.position.z += 1.2;
+            if(tracks.position.z > 2.5) tracks.position.z = 0;
+            renderer.render(scene, cam);
+        }
+
+        // Leaderboard
+        const pilots = [{r:"01", n:"Ansh_Legend", l:"99", s:"ON-TRACK"}, {r:"02", n:"Sandeep", l:"85", s:"STATIONED"}];
+        document.getElementById('leaderboard').innerHTML = pilots.map(p => `<tr><td>#${p.r}</td><td>${p.n}</td><td>LVL ${p.l}</td><td>${p.s}</td></tr>`).join('');
+
+        // Countdown
+        const target = new Date("Feb 27, 2026 00:00:00").getTime();
+        setInterval(() => {
+            const now = new Date().getTime();
+            const gap = target - now;
+            document.getElementById('d').innerText = Math.floor(gap / 86400000).toString().padStart(2,'0');
+            document.getElementById('h').innerText = Math.floor((gap % 86400000) / 3600000).toString().padStart(2,'0');
+            document.getElementById('m').innerText = Math.floor((gap % 3600000) / 60000).toString().padStart(2,'0');
+            document.getElementById('s').innerText = Math.floor((gap % 60000) / 1000).toString().padStart(2,'0');
+        }, 1000);
+
+        animate();
+    </script>
+</body>
+</html>
